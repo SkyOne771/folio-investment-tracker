@@ -84,3 +84,7 @@ aside{width:184px;padding:26px 15px}.brand{font-size:32px;margin:0 12px 35px}.wo
 .minute-fx-breakdown strong { margin-inline-start: .25rem; }
 .minute-fx-breakdown small { flex-basis: 100%; }
 .minute-fx-breakdown i { display: inline-block; width: .9rem; }
+
+/* Keep the axis aligned with the SVG and its unit inside the scroll area. */
+.minute-chart .scaled-chart > .chart { margin-top: 0; }
+.minute-chart .axis-currency { top: 3px; }
