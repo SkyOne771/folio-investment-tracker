@@ -41,3 +41,21 @@ export function zeroBasedIntraday(points,indexPoints){
  const baseline=points.find(p=>p.value>0)?.value,index=new Map(indexPoints.map(p=>[p.time,p.level])),firstLevel=points.length?index.get(points[0].time):null;
  return points.map(p=>({...p,returnPct:baseline>0&&Number.isFinite(p.value)?(p.value/baseline-1)*100:null,benchmarkReturn:firstLevel>0&&index.get(p.time)>0?(index.get(p.time)/firstLevel-1)*100:null}));
 }
+
+// Replay the same daily net securities flows into fractional benchmark units.
+// Withdrawals sell units first. Any shortfall stays as negative cash until repaid.
+// Missing execution data breaks the simulation.
+export function cashFlowBenchmark(points,indexPoints){
+ const levels=new Map(indexPoints.map(point=>[point.date,point.level]));
+ let units=0,shortfall=0,broken=false;
+ return points.map(point=>{
+  const level=levels.get(point.date),flow=point.netFlow;
+  if(!Number.isFinite(flow)||(flow!==0&&!(level>0)))broken=true;
+  if(!broken&&flow!==0){
+   const available=units*level+flow-shortfall;
+   units=Math.max(0,available)/level;
+   shortfall=Math.max(0,-available);
+  }
+  return broken||!(level>0)?null:units*level-shortfall;
+ });
+}
